@@ -1,4 +1,3 @@
-// Intermediate write router (Verilog-2001, combinational)
 // Single-word write : write_address[3:2] = bank, write_address[1:0] = register
 // Write-all (Stage 2): all four banks written at register write_address[1:0],
 //                      each with its own data word
