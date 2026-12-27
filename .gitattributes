@@ -1,1 +1,2 @@
 *.v linguist-language=Verilog
+rtl/*.v linguist-language=Verilog
