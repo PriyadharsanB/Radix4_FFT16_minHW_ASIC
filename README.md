@@ -3,7 +3,7 @@ minimal hardware 16-point radix-4 FFT asic design with reused computational bloc
 
 ## Radix-4 butterfly
 
-The radix-4 butterfly takes four complex inputs and gives four complex outputs. Inside, it only adds and subtracts. The only twiddle factor of a 4-point transform is minus j, and multiplying by j just swaps the real and imaginary parts and changes one sign, so no multiplier is needed.
+The radix-4 butterfly takes four complex inputs and gives four complex outputs. Inside, it only adds and subtracts. The only twiddle factor of a 4-point transform is minus j, and multiplying by j just swaps the real and imaginary parts and changes one sign, so no multiplier is needed. 
 
 With inputs x0, x1, x2, x3:
 
