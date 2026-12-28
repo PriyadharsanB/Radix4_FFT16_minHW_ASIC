@@ -70,6 +70,12 @@ The result is exactly the same number, so the output does not change at all. We 
 
 In synthesis (sky130 OpenSource PDK, same settings for both), the cell area went from 81,934 square micrometres with four multipliers to 73,160 with three, a saving of about *10.7 percent* . The multiplier took about 60 percent of the original design space, which is why this change was essential.
 
+## Yosys syn
+
+The number of different logic/gate elements were found using the open source tool- Yosys
+
+![yosys run](docs/yosys1.png)
+
 ## ASIC implementation
 
 To be added.
