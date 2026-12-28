@@ -3,7 +3,7 @@ minimal hardware 16-point radix-4 FFT asic design with reused computational bloc
 
 ## Radix-4 butterfly
 
-The radix-4 butterfly takes four complex inputs and gives four complex outputs. Inside, it only adds and subtracts. The only twiddle factor of a 4-point transform is minus j, and multiplying by j just swaps the real and imaginary parts and changes one sign, so no multiplier is needed. 
+The radix-4 butterfly takes four complex inputs (as pairs of {real,imag}) and gives four complex outputs in same format. Inside, it only adds and subtracts. The only twiddle factor of a 4-point transform is minus j, and multiplying by j just swaps the real and imaginary parts and changes one sign, so no explicit multiplier is needed. 
 
 With inputs x0, x1, x2, x3:
 
@@ -31,17 +31,20 @@ In the figure below, the first number in each twiddle label is the group l and t
 
 ![16-point FFT flow](docs/fft16_flow.png)
 
-Only a few twiddle values occur. W0 is just a bypass, W4 is minus j (swap and negate), W6 is derived from W2, and W9 is derived from W1. So only W1, W2 and W3 need to be stored. Input data is Q3.12, twiddles are Q15, the output is 16 bits, and each stage divides by 4, so the total scaling is 1/16.
+Only a few twiddle values are stored which are W1, W2 and W3. The rest are obtained simple swaps and sign changes from these three.
+Input data is Q3.12, twiddles are Q15, the output is 16 bits, and each stage divides by 4, so the total scaling is 1/16.
 
 ## Architecture
 
-The whole FFT uses one memory of 512 bits (4 banks of 4 registers, 32 bits each, real and imaginary together). Input, intermediate results and final results all live in the same place.
+The whole FFT uses one memory of 512 bits (4 banks of 4 registers, 32 bits each, real and imaginary together). Input, intermediate results and final results all are stored and written back carefully within same memory banks.
 
 One radix-4 butterfly is shared by both stages. In stage 1 it reads one whole bank. In stage 2 it reads one register from each of the four banks.
 
-After the butterfly, stage 1 results go through a small block that applies the twiddle and writes the result back into the memory. Stage 2 results go through a block that divides by 4, rounds and saturates, and are written back to the memory.
+After the butterfly, stage 1 results go through a small block(interim_mapper with twiddle_engine ) that applies the twiddle and writes the result back into the memory. Stage 2 results go through a block(stg2_normalizer) that divides by 4, rounds and saturates, and are written back to the memory.
 
-A small state machine runs the whole thing in 24 clock cycles. Samples are loaded one per clock, a start pulse begins the computation, a done signal tells when it finishes, and the 16 results are read out one at a time.
+A small state machine (the fft16_controller with the help of wirings and instantiations in fft16_datapathh file) runs the whole thing in 24 clock cycles. Samples are loaded one per clock, a start flags the beginning of  computation, a done signal flags when it finishes, and the 16 results are read out one at a time.
+
+The imput signal is received serially into parallel registers and the ouput bins are delivered serially from the parallel registers
 
 ## Complex multiplication with three multipliers
 
@@ -65,7 +68,7 @@ imag = k1 + k2
 
 The result is exactly the same number, so the output does not change at all. We trade one multiplier for a few small adders, which cost much less area.
 
-In synthesis (sky130, same settings for both), the cell area went from 81,934 square micrometres with four multipliers to 73,160 with three, a saving of about 10.7 percent. The multiplier was about 60 percent of the original design, which is why this change matters.
+In synthesis (sky130 OpenSource PDK, same settings for both), the cell area went from 81,934 square micrometres with four multipliers to 73,160 with three, a saving of about *10.7 percent* . The multiplier took about 60 percent of the original design space, which is why this change was essential.
 
 ## ASIC implementation
 
