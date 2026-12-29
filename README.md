@@ -78,4 +78,50 @@ The number of different logic/gate elements were found using the open source too
 
 ## ASIC implementation
 
-To be added.
+The design was synthesized with Yosys and taken through the full physical flow with LibreLane (OpenROAD underneath) on the open SkyWater 130 nm process (sky130A, high density cells). All scripts and results are in this repo.
+
+### Synthesis
+
+| | 4 multipliers | 3 multipliers |
+|---|---|---|
+| Chip area (Yosys, sky130) | 81,934 um2 | 73,160 um2 |
+
+Using the three multiplier form saves about 10.7 percent of the area. The result is bit for bit the same as the four multiplier form. Flip-flops: 661 in total, 512 of them are the in-place data store.
+
+Scripts are in `syn/` and logs are in `syn/` and `results/`.
+
+### Layout
+
+![Final layout](results/layout.png)
+
+Clock 40 ns (25 MHz), sky130A, LibreLane Classic flow.
+
+| Item | Result |
+|---|---|
+| DRC errors | 0 |
+| LVS | Passed |
+| Antenna | Passed |
+| Setup slack, worst corner | +1.07 ns |
+| Hold slack, worst corner | +0.13 ns |
+| Die area | 213,693 um2 |
+| Standard cell area | 95,666 um2 |
+| Utilization | 48.4 percent |
+| Power (default activity estimate) | 3.4 mW |
+
+Timing was checked at all nine corners (slow, typical and fast, each at min, nominal and max). The configuration is in `pd/config.json` and the numbers are in `results/`.
+
+### Speed
+
+One FFT takes 24 clock cycles to compute, plus 16 cycles to load and 16 cycles to read out. At 40 ns that is 0.96 us of compute.
+
+A first run at 30 ns failed setup in the slowest corner by about 6 ns, so the real limit sits somewhere between 36 and 39 ns. The 40 ns run is the one reported here because it is clean in every corner.
+
+### Notes
+
+- Some max slew and max capacitance warnings appear in the reports. The flow checker reported no violations.
+- The area before layout (73,160 um2) is smaller than the placed area (95,666 um2) because layout adds the clock tree, timing repair buffers and tap cells.
+
+### future improvements
+
+-resuce 4+3 cycle to devolep a >>25% faster design by directly throughputting the first butterfly op of stg1 into twiddle_engine while only storing the rest 3 Bfly ops in temp registerss and overlapping stg 1 intermediated operation with satg2 to save another three clock cycles
+-perform spice operations and density analysis
