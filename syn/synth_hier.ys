@@ -1,0 +1,15 @@
+read_verilog ../rtl/complex_twiddle_multiplier.v
+read_verilog ../rtl/fft16_controller.v
+read_verilog ../rtl/fft16_datapath.v
+read_verilog ../rtl/fft16_top.v
+read_verilog ../rtl/interim_mapper.v
+read_verilog ../rtl/intermediate_read_router.v
+read_verilog ../rtl/intermediate_register_bank.v
+read_verilog ../rtl/intermediate_write_router.v
+read_verilog ../rtl/radix4_butterfly.v
+read_verilog ../rtl/stage2_normalizer.v
+read_verilog ../rtl/stage_data_mux.v
+read_verilog ../rtl/twiddle_engine.v
+hierarchy -check -top fft16_top
+synth -top fft16_top
+stat
