@@ -123,5 +123,5 @@ A first run at 30 ns failed setup in the slowest corner by about 6 ns, so the re
 
 ### future improvements
 
--resuce 4+3 cycle to devolep a >>25% faster design by directly throughputting the first butterfly op of stg1 into twiddle_engine while only storing the rest 3 Bfly ops in temp registerss and overlapping stg 1 intermediated operation with satg2 to save another three clock cycles
--perform spice operations and density analysis
+- resuse 4+3 cycle to devolep a >>25% faster design by directly throughputting the first butterfly op of stg1 into twiddle_engine while only storing the other 3 Bfly o/p's in temp registerss and overlapping stg 1 intermediate operation with stg2 to save another three clock cycles
+- perform spice operations and density analysis
